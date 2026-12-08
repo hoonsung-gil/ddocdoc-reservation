@@ -50,7 +50,7 @@
   - 이 병원ID가 앱 API에서도 같은 값으로 쓰이는지는 미확인 (추정)
 - **크롬 원격 디버깅(`chrome://inspect`)으로는 앱 요청을 볼 수 없음.** 갤럭시 Z 폴드8(SM-F971N, 안드로이드 17),
   똑닥 11.15.0에서 예약 직전 화면까지 띄운 상태로 조회해도 똑닥의 웹뷰 디버깅 포트가 열리지 않음 (크롬 것만 존재)
-- adb는 `%LOCALAPPDATA%\Android\platform-tools\adb.exe`에 설치 (PATH 미등록)
+- 도구(adb, mitmproxy)는 PC별로 `%LOCALAPPDATA%`에 설치하며 레파지토리에 없음. 설치·실행 절차는 `_pm/tasks/api-capture/`
 
 ### 예정 구조 (캠핏 대응, 확정 아님)
 | 캠핏 | 똑닥 (예정) | 역할 |
