@@ -28,3 +28,37 @@
 
 ## 미결정 사항
 - [ ] 1번이 막힐 경우 다음 환경 (에뮬레이터 / 기타)
+
+## 진행 기록
+
+### 2026-12-08 — 데스크톱 PC에서 여기까지 진행, 노트북에서 이어감
+- 데스크톱에 프록시를 띄우고 PC 자체 테스트(안내 페이지 응답, 타 도메인 비개입 통과)까지 확인
+- **폰 쪽 설정은 아직 하지 않음** — 프록시 로그에 폰의 접속 기록 없음. 폰에 프록시·인증서가 남아 있지 않음
+- 폰은 원상복구된 상태: USB 디버깅 끔, 보안 위험 자동 차단 다시 켬 (사용자가 직접 수행)
+- 데스크톱의 프록시 프로세스와 adb 서버는 종료함
+
+### 노트북에서 이어갈 때
+데스크톱에 설치한 도구는 노트북에 없으므로 다시 설치해야 한다. 둘 다 PATH 등록 없이 폴더에 풀기만 하면 된다.
+
+1. mitmproxy 설치 — `https://downloads.mitmproxy.org/12.3.1/mitmproxy-12.3.1-windows-x86_64.zip`을
+   `%LOCALAPPDATA%\mitmproxy\`에 압축 해제
+2. 노트북의 IP 확인 — 데스크톱은 `192.168.0.50`이었지만 노트북은 다름. 폰과 같은 Wi-Fi여야 함
+3. 프록시 실행
+   ```powershell
+   $cap="$env:LOCALAPPDATA\ddocdoc-capture"; New-Item -ItemType Directory -Force $cap | Out-Null
+   $ts=Get-Date -Format 'yyyyMMdd_HHmmss'
+   & "$env:LOCALAPPDATA\mitmproxy\mitmdump.exe" --listen-host 0.0.0.0 --listen-port 8080 `
+     --allow-hosts "ddocdoc|bbros" -w "$cap\flows_$ts.mitm" `
+     --set termlog_verbosity=info --set flow_detail=1 *> "$cap\mitmdump_$ts.log"
+   ```
+4. 폰 설정 (사용자)
+   - Wi-Fi → 톱니바퀴 → 더보기 → 프록시 → 수동 → 호스트 `노트북 IP`, 포트 `8080`
+   - 폰 크롬에서 `http://mitm.it` 접속 → Android 인증서 내려받기. 안 열리면 노트북 방화벽 문제
+   - 설정 → 보안 및 개인정보 보호 → 기타 보안 설정 → 기기에 저장된 인증서 설치 → CA 인증서
+   - 똑닥을 완전히 종료 후 재실행 → 예약 직전 화면까지 진입
+5. 로그 확인 — `mitmdump_*.log`에서 폰 IP의 접속, 똑닥 호스트명, 인증서 거부(TLS handshake 실패) 여부를 본다
+6. 끝나면 되돌리기 — 폰 Wi-Fi 프록시 "없음", 사용자 인증서에서 mitmproxy 삭제, 노트북의 mitmdump 종료
+
+참고: 인증서는 PC마다 새로 만들어진다. 노트북에서 띄운 프록시의 인증서를 폰에 설치해야 한다.
+adb는 프록시 방식에는 필요 없다. 필요해지면 `https://dl.google.com/android/repository/platform-tools-latest-windows.zip`을
+`%LOCALAPPDATA%\Android\`에 압축 해제하고, 폰에서 보안 위험 자동 차단을 꺼야 USB 디버깅을 켤 수 있다.
