@@ -1,0 +1,34 @@
+# 환경변수 (토큰, 개인정보, 봇 시크릿)
+.env
+.env.*
+!.env.example
+*.token
+*.session
+
+# 트래픽 캡처 — 인증 토큰·개인정보 포함
+capture/flows/
+*.flow
+*.har
+*.mitm
+*.pcap
+
+# 실제 대상 정의 (가족 인적사항 포함 가능) — 예시 파일만 커밋
+targets.json
+targets_backup_*.json
+
+# 테스트 작업
+_test/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 로그 / 산출물
+logs/
+
+# OS / 에디터
+Thumbs.db
+.DS_Store
+.vscode/
