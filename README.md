@@ -32,6 +32,7 @@ targets 파일(병원·가족·희망 시간) → 오픈 시각 대기 → 가�
 CLAUDE.md    프로젝트 정의 (Claude Code가 자동 로드)
 _claude/     Global CLAUDE.md 복사본 + plan/review 프롬프트
 _pm/         프로젝트 관리 (STATUS / TODO / DONE / tasks / done)
+docs/        참고 자료 (선행 시도에서 이관한 트래픽 캡처 가이드)
 ```
 
 ## 주의

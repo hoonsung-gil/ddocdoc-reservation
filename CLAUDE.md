@@ -37,7 +37,7 @@
 - 문서만 있는 초기 상태. 코드 없음, API 스펙 미확보
 - 아래는 전부 **미확인** — 캡처 전까지 사실로 취급하지 말 것
   - API 베이스 URL, 인증 방식(Bearer/쿠키/커스텀 헤더), 토큰 수명·갱신
-  - SSL 피닝 여부, 앱 패키지명(`../ttukdak` 문서에는 `com.bbros.sayup`으로 적혀 있음)
+  - SSL 피닝 여부, 앱 패키지명(`docs/ttukdak-capture/`에는 `com.bbros.sayup`으로 적혀 있음)
   - 모바일 웹(ddocdoc.com)에서 접수/예약이 되는지 — 되면 앱 캡처 없이 브라우저로 API 파악 가능
   - 접수(당일 대기 등록)와 예약(시간 지정)의 API 차이
 
@@ -54,6 +54,8 @@
 
 ### 형제 레파지토리 (참고용, 읽기 전용으로 취급)
 - `../campsite-reservation-agent` — 캠핏 자동예약. 구조·실행 흐름의 원본. `_claude/CLAUDE_GLOBAL.md` 출처
-- `../ttukdak` — 2026-06 똑닥 선행 시도. 스캐폴딩만 하고 Phase 0(트래픽 캡처) 전에 중단.
-  `capture/README.md`(mitmproxy + SSL 피닝 우회 절차), `capture/record_flows.py` 참고 가능
 - `../claude-code-config` — `_claude/prompts/`(plan, review) 출처
+
+### 선행 시도 (폐기됨)
+- `ttukdak` — 2026-06 똑닥 선행 레파지토리. 스캐폴딩만 하고 트래픽 캡처 전에 중단, API는 하나도 확보 못 함. 2026-12-08 폐기
+- 캡처 가이드와 mitmproxy addon만 `docs/ttukdak-capture/`로 이관 (실행해 본 적 없는 초안)
