@@ -95,3 +95,35 @@ adb는 프록시 방식에는 필요 없다. 필요해지면 `https://dl.google.
 ### 다음: 똑닥 APK (방법 A — 폰에서 추출)
 - 폴드8 USB 디버깅 다시 켜고 `adb shell pm path com.bbros.sayup` → base.apk + split apk 추출
 - 에뮬레이터에 `adb install-multiple`로 설치 → 실행 → 에뮬레이터 탐지/피닝 여부 확인
+
+### 2026-12-09 — 재부팅 전 정리
+현재까지: 에뮬레이터 환경 구축·시스템 CA 설치·프록시 연결까지 완료. 똑닥 설치 직전.
+프록시·에뮬레이터 모두 종료함.
+
+**중요: AVD의 시스템 CA는 tmpfs 오버레이라 재부팅/종료로 사라졌음.** 다시 진행하려면 아래 순서를 처음부터 다시 해야 함.
+
+#### 재부팅 후 재개 절차 (모든 명령 환경변수 공통)
+PowerShell 기준 공통 환경:
+```powershell
+$env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"; $env:ANDROID_SDK_ROOT=$env:ANDROID_HOME
+$env:ANDROID_AVD_HOME="$env:LOCALAPPDATA\Android\avd"; $env:JAVA_HOME="$env:LOCALAPPDATA\Android\jdk"
+$ADB="$env:ANDROID_HOME\platform-tools\adb.exe"
+```
+1. **에뮬레이터 부팅** (writable-system 필수):
+   `& "$env:ANDROID_HOME\emulator\emulator.exe" -avd ddoc -writable-system -no-snapshot -no-boot-anim -gpu auto`
+   → `$ADB wait-for-device`, `getprop sys.boot_completed`=1 될 때까지 대기
+2. **시스템 CA 재설치** (매 부팅마다):
+   - `$ADB root`  (서버 재시작 명령 kill/start-server는 멈추니 피할 것)
+   - `$ADB shell 'mount -t tmpfs tmpfs /system/etc/security/cacerts && cp /apex/com.android.conscrypt/cacerts/* /system/etc/security/cacerts/'`
+   - `$ADB push "$env:LOCALAPPDATA\ddocdoc-capture\c8750f0d.0" /data/local/tmp/c8750f0d.0`  (push는 PowerShell에서)
+   - `$ADB shell 'cp /data/local/tmp/c8750f0d.0 /system/etc/security/cacerts/ && chmod 644 /system/etc/security/cacerts/c8750f0d.0 && chcon u:object_r:system_security_cacerts_file:s0 /system/etc/security/cacerts/c8750f0d.0'`
+   - 확인: `ls /system/etc/security/cacerts | wc -l` 가 135
+3. **프록시 실행** (백그라운드):
+   `& "$env:LOCALAPPDATA\mitmproxy\mitmdump.exe" --listen-host 127.0.0.1 --listen-port 8080 --allow-hosts "ddocdoc|bbros" -w <캡처파일> --set flow_detail=2`
+4. **에뮬레이터 프록시 지정**: `$ADB shell settings put global http_proxy 10.0.2.2:8080`
+5. **똑닥 APK 설치** (방법 A): 폰 USB 디버깅 켜고
+   `$ADB -s <폰시리얼> shell pm path com.bbros.sayup` 로 base/split apk 경로 확인 → pull → 에뮬레이터에 `install-multiple`
+   - 주의: 폰과 에뮬레이터가 동시에 adb에 붙으므로 `-s <시리얼>`로 구분 필수 (에뮬=emulator-5554)
+6. 똑닥 실행 → 에뮬레이터 탐지/피닝 확인 → 로그인·본인인증 → 예약 화면 → 캡처
+
+> 자동화 재설치가 번거로우면, 2번을 한 번 한 뒤 AVD 스냅샷을 저장해두는 방법도 있음(다음에 검토).
