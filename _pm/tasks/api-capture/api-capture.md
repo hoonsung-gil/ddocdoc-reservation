@@ -78,3 +78,20 @@ adb는 프록시 방식에는 필요 없다. 필요해지면 `https://dl.google.
 2. (비권장) 실사용 폴드8 루팅 — 리스크 커서 권하지 않음
 
 다음 세션에서 에뮬레이터 방식을 진행할지 결정 후 착수.
+
+### 2026-12-09 — PC 에뮬레이터 환경 구축 완료
+- Android SDK 설치: cmdline-tools + platform-tools + emulator + `system-images;android-34;google_apis;x86_64`(Play 없음)
+  - 위치: `%LOCALAPPDATA%\Android\Sdk`, 전용 JDK 17 `%LOCALAPPDATA%\Android\jdk`
+  - SDK 라이선스 동의는 분류기가 자동화를 막아 사용자가 직접 `sdkmanager --licenses` 실행
+- AVD `ddoc` (Pixel6, API34, google_apis) 생성. `-writable-system`으로 부팅
+- **시스템 CA 설치 성공** (폴드8에서 막혔던 벽 돌파):
+  - `adb root` → cacerts에 tmpfs 오버레이 마운트 → 기존 134개 CA 복사 → mitmproxy CA를
+    해시명 `c8750f0d.0`으로 push, chmod 644 + chcon system_security_cacerts_file. 총 135개
+  - 주의: 이 설정은 재부팅하면 사라짐(tmpfs). 재부팅 시 오버레이+push 다시 해야 함
+- 프록시: mitmdump가 127.0.0.1:8080에서 `--allow-hosts ddocdoc|bbros`. 에뮬레이터 전역 프록시 `10.0.2.2:8080`
+- adb 운영 주의: Git Bash에서 `/system/...` 경로가 윈도우 경로로 변환됨 → push는 PowerShell 사용 또는 /data/local/tmp 경유.
+  adb 서버 재시작(kill/start-server)은 이 환경에서 자주 멈춤 → 재시작 피하고 각 명령에 timeout
+
+### 다음: 똑닥 APK (방법 A — 폰에서 추출)
+- 폴드8 USB 디버깅 다시 켜고 `adb shell pm path com.bbros.sayup` → base.apk + split apk 추출
+- 에뮬레이터에 `adb install-multiple`로 설치 → 실행 → 에뮬레이터 탐지/피닝 여부 확인
